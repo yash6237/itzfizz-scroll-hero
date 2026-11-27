@@ -3,40 +3,51 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Itzfizz - Scroll-Driven Hero</title>
+  <link rel="icon" href="data:," />
+  <title>Itzfizz - 3D Scroll Hero</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; overflow-x: hidden; background: #121212; color: #fff; font-family: ui-sans-serif, system-ui, sans-serif; }
-    .section { position: relative; height: 200vh; background: #121212; }
-    .track { position: relative; height: 100vh; width: 100%; display: flex; align-items: center; justify-content: center; background: #d1d1d1; overflow: hidden; }
-    .road { position: relative; width: 100vw; height: 200px; background: #1e1e1e; overflow: hidden; }
-    .car { position: absolute; top: 0; left: 0; z-index: 10; width: clamp(140px, 22vw, 280px); height: auto; will-change: transform; filter: drop-shadow(0 12px 18px rgba(0,0,0,.45)); }
-    .trail { position: absolute; top: 0; left: 0; z-index: 1; width: 100%; height: 200px; background: #45db7d; transform: scaleX(0); transform-origin: left center; will-change: transform; }
-    .value-add { position: absolute; left: 5%; z-index: 5; display: flex; gap: .3rem; font-size: clamp(3rem, 9.5vw, 8rem); font-weight: 800; line-height: 1; color: #111; pointer-events: none; }
-    .value-letter { display: inline-block; opacity: 0; will-change: opacity; }
-    .text-box { position: absolute; z-index: 5; max-width: 270px; padding: 26px 28px; border-radius: 10px; font-size: 16px; line-height: 1.25; display: flex; flex-direction: column; gap: 6px; opacity: 0; }
-    .num-box { font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 700; line-height: 1; }
-    #box1 { top: 4%; right: 30%; background: #def54f; color: #111; }
-    #box2 { bottom: 4%; right: 35%; background: #6ac9ff; color: #111; }
-    #box3 { top: 4%; right: 9%; background: #333; color: #fff; }
-    #box4 { bottom: 4%; right: 12%; background: #fa7328; color: #111; }
-    .hint { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 6; color: #111; font-size: 11px; letter-spacing: .35em; font-weight: 700; }
+    body { margin: 0; overflow-x: hidden; background: #05070c; color: #fff; font-family: ui-sans-serif, system-ui, sans-serif; }
+    .hero-section { position: relative; height: 220vh; background: #05070c; }
+    .track { position: relative; height: 100vh; width: 100%; overflow: hidden; background: radial-gradient(ellipse at 50% 72%, #10233a 0%, #0a1422 38%, #05070c 100%); }
+    .scene { position: absolute; inset: 0; z-index: 0; }
+    .scene canvas { display: block; height: 100%; width: 100%; }
+    .veil { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at 14% 30%, rgba(34,211,238,.08), transparent 34%), radial-gradient(ellipse at 50% 74%, rgba(69,219,125,.06), transparent 40%), linear-gradient(180deg, rgba(3,5,10,.76) 0%, rgba(3,5,10,.24) 24%, rgba(3,5,10,0) 48%, rgba(3,5,10,.14) 72%, rgba(3,5,10,.74) 100%); }
+    .overlay { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+    .eyebrow { position: absolute; top: 5%; left: 50%; transform: translateX(-50%); z-index: 3; padding: 8px 16px; border: 1px solid rgba(34,211,238,.35); border-radius: 999px; background: rgba(8,47,73,.35); color: #67e8f9; font-size: 10px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; backdrop-filter: blur(10px); }
+    .headline { position: absolute; top: 11%; left: 50%; transform: translateX(-50%); z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: .18em; max-width: 92%; font-size: clamp(2.4rem, 7.2vw, 6.8rem); font-weight: 800; line-height: .95; letter-spacing: .04em; color: #f8fafc; text-shadow: 0 0 34px rgba(56,189,248,.45); }
+    .hero-letter { display: inline-block; opacity: 0; transform: translateY(-16px); will-change: opacity, transform; }
+    .subtitle { position: absolute; top: 22%; left: 50%; transform: translateX(-50%); z-index: 3; width: min(520px, 70%); text-align: center; font-size: clamp(.8rem, 1.5vw, 1rem); letter-spacing: .18em; text-transform: uppercase; color: #94a3b8; }
+    .stats { position: absolute; top: 26%; left: 5%; z-index: 1; width: min(230px, 24vw); display: flex; flex-direction: column; gap: 9px; }
+    .stats::before { content: "IMPACT / 2025"; display: block; margin-left: 2px; font-size: 9px; font-weight: 700; letter-spacing: .22em; color: rgba(103,232,249,.72); }
+    .stats::after { content: ""; position: absolute; left: 0; top: calc(100% + 6px); width: 1px; height: 22vh; background: linear-gradient(180deg, rgba(103,232,249,.3), transparent); }
+    .stat-card { --accent: #22d3ee; position: relative; opacity: 0; padding: 8px 0 8px 14px; border-left: 1px solid rgba(148,163,184,.24); background: none; box-shadow: none; }
+    .stat-card::before { content: ""; position: absolute; left: -1px; top: 8px; width: 1px; height: calc(100% - 16px); background: var(--accent); }
+    .stat-card:nth-child(2) { --accent: #45db7d; margin-left: 10px; }
+    .stat-card:nth-child(3) { --accent: #fb923c; margin-left: 4px; }
+    .stat-card:nth-child(4) { --accent: #a78bfa; margin-left: 14px; }
+    .stat-value { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(1.35rem, 2vw, 1.85rem); font-weight: 600; letter-spacing: -.04em; line-height: 1; color: rgba(248,250,252,.86); }
+    .stat-label { margin-top: 3px; font-size: .6rem; line-height: 1.3; letter-spacing: .08em; text-transform: uppercase; color: rgba(203,213,225,.58); }
+    .hint { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 700; letter-spacing: .38em; color: #94a3b8; text-transform: uppercase; }
+    .progress { position: absolute; bottom: 0; left: 0; height: 2px; width: 100%; background: rgba(148,163,184,.16); }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22d3ee, #45db7d, #fb923c); box-shadow: 0 0 18px rgba(34,211,238,.8); }
     @media (max-width: 768px) {
-      .road, .trail { height: 150px; }
-      .car { width: 150px; }
-      .value-add { top: 16% !important; font-size: clamp(2.2rem, 10vw, 4rem); }
-      .text-box { max-width: 150px; padding: 12px 14px; font-size: 11px; gap: 3px; border-radius: 8px; }
-      .num-box { font-size: 1.7rem; }
-      #box1 { top: 2%; right: 4%; }
-      #box2 { bottom: 2%; right: 4%; }
-      #box3 { top: 48%; right: 4%; }
-      #box4 { bottom: 48%; right: 4%; }
+      .eyebrow { top: 4%; font-size: 8px; letter-spacing: .18em; }
+      .headline { top: 10%; max-width: 94%; font-size: clamp(1.8rem, 9vw, 3.2rem); }
+      .subtitle { top: 24%; width: 86%; font-size: .68rem; }
+      .stats { top: 31%; left: 5%; width: min(180px, 46vw); gap: 6px; }
+      .stats::before { font-size: 7px; letter-spacing: .16em; }
+      .stats::after { height: 14vh; }
+      .stat-card { padding: 6px 0 6px 10px; }
+      .stat-value { font-size: 1.15rem; }
+      .stat-label { font-size: .52rem; margin-top: 2px; }
     }
   </style>
 </head>
@@ -44,148 +55,362 @@
   <div id="root"></div>
   <script type="text/babel">
     const { useEffect, useRef } = React;
-    const headlineChars = "WELCOME ITZFIZZ".split("");
+    const letters = "WELCOME ITZFIZZ".split("");
     const stats = [
-      { value: "58%", label: "Increase in pick up point use", style: { top: "4%", right: "30%", background: "#def54f", color: "#111" } },
-      { value: "23%", label: "Decreased in customer phone calls", style: { bottom: "4%", right: "35%", background: "#6ac9ff", color: "#111" } },
-      { value: "27%", label: "Increase in pick up point use", style: { top: "4%", right: "9%", background: "#333", color: "#fff" } },
-      { value: "40%", label: "Decreased in customer phone calls", style: { bottom: "4%", right: "12%", background: "#fa7328", color: "#111" } },
+      { value: "58%", label: "Increase in pick up point use", color: "#def54f" },
+      { value: "23%", label: "Decreased in customer phone calls", color: "#6ac9ff" },
+      { value: "27%", label: "Increase in pick up point use", color: "#f8fafc" },
+      { value: "40%", label: "Decreased in customer phone calls", color: "#fb923c" },
     ];
 
-    function Car({ carRef }) {
-      return (
-        <svg ref={carRef} id="car" className="car" viewBox="0 0 260 150" aria-label="Car">
-          <defs>
-            <linearGradient id="paint" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#f8fafc" />
-              <stop offset="55%" stopColor="#94a3b8" />
-              <stop offset="100%" stopColor="#475569" />
-            </linearGradient>
-            <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#0f172a" />
-              <stop offset="100%" stopColor="#1e293b" />
-            </linearGradient>
-          </defs>
-          <rect x="34" y="20" width="24" height="110" rx="10" fill="#111827" />
-          <rect x="202" y="20" width="24" height="110" rx="10" fill="#111827" />
-          <path d="M92 8 Q130 0 168 8 L184 28 Q190 42 190 62 L190 88 Q190 112 174 130 Q130 146 86 130 Q70 112 70 88 L70 62 Q70 42 76 28 Z" fill="url(#paint)" />
-          <path d="M96 28 Q130 20 164 28 L172 50 Q130 44 88 50 Z" fill="url(#glass)" />
-          <path d="M92 100 Q130 108 168 100 L164 124 Q130 132 96 124 Z" fill="url(#glass)" opacity=".9" />
-          <rect x="122" y="60" width="16" height="28" rx="6" fill="#cbd5e1" />
-          <rect x="118" y="4" width="24" height="6" rx="3" fill="#e2e8f0" />
-          <rect x="118" y="140" width="24" height="6" rx="3" fill="#ef4444" />
-          <circle cx="48" cy="22" r="6" fill="#111827" />
-          <circle cx="212" cy="128" r="6" fill="#ef4444" />
-        </svg>
-      );
-    }
-
-    function App() {
-      const rootRef = useRef(null);
-      const sectionRef = useRef(null);
-      const trackRef = useRef(null);
-      const carRef = useRef(null);
-      const trailRef = useRef(null);
-      const headlineRef = useRef(null);
-      const boxRefs = useRef([]);
-      const letterXsRef = useRef([]);
+    function Scene3D() {
+      const mountRef = useRef(null);
+      const progressRef = useRef({ value: 0 });
 
       useEffect(() => {
-        gsap.registerPlugin(ScrollTrigger);
+        const mount = mountRef.current;
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x05070c, 0.035);
 
-        const measureLetters = () => {
-          const headline = headlineRef.current;
-          if (!headline) return;
-          const base = headline.getBoundingClientRect().left;
-          letterXsRef.current = Array.from(headline.querySelectorAll(".value-letter")).map((node) => base + node.offsetLeft + node.offsetWidth / 2);
+        const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 200);
+        camera.position.set(0, 3.4, 9.5);
+        camera.lookAt(0, 0.7, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.25;
+        mount.appendChild(renderer.domElement);
+
+        scene.add(new THREE.HemisphereLight(0x9bd7ff, 0x05070c, 0.85));
+        const key = new THREE.DirectionalLight(0xffffff, 1.5);
+        key.position.set(5, 9, 6);
+        key.castShadow = true;
+        key.shadow.mapSize.width = 1024;
+        key.shadow.mapSize.height = 1024;
+        scene.add(key);
+        const cyanLight = new THREE.PointLight(0x22d3ee, 2.2, 24);
+        cyanLight.position.set(-5, 3, 3);
+        scene.add(cyanLight);
+        const greenLight = new THREE.PointLight(0x45db7d, 1.8, 22);
+        greenLight.position.set(5, 2, -2);
+        scene.add(greenLight);
+        const orangeLight = new THREE.PointLight(0xfb923c, 1.1, 18);
+        orangeLight.position.set(0, 2.5, -6);
+        scene.add(orangeLight);
+
+        const road = new THREE.Mesh(
+          new THREE.PlaneGeometry(200, 13),
+          new THREE.MeshStandardMaterial({ color: 0x0c111b, metalness: 0.62, roughness: 0.34 })
+        );
+        road.rotation.x = -Math.PI / 2;
+        road.position.y = -0.02;
+        road.receiveShadow = true;
+        scene.add(road);
+
+        const grid = new THREE.GridHelper(200, 80, 0x1e3a4d, 0x101827);
+        grid.position.y = 0.005;
+        grid.material.transparent = true;
+        grid.material.opacity = 0.32;
+        scene.add(grid);
+
+        const edgeMaterial = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.55 });
+        [-6.45, 6.45].forEach((z) => {
+          const edge = new THREE.Mesh(new THREE.BoxGeometry(200, 0.02, 0.06), edgeMaterial);
+          edge.position.set(0, 0.02, z);
+          scene.add(edge);
+        });
+
+        const trail = new THREE.Mesh(
+          new THREE.BoxGeometry(1, 0.025, 0.14),
+          new THREE.MeshBasicMaterial({ color: 0x45db7d, transparent: true, opacity: 0.9 })
+        );
+        trail.position.set(-5.6, 0.03, 0);
+        trail.scale.x = 0.001;
+        scene.add(trail);
+
+        const particleCount = 420;
+        const positions = new Float32Array(particleCount * 3);
+        for (let i = 0; i < particleCount; i++) {
+          positions[i * 3] = (Math.random() - 0.5) * 60;
+          positions[i * 3 + 1] = Math.random() * 14;
+          positions[i * 3 + 2] = (Math.random() - 0.5) * 36 - 8;
+        }
+        const particleGeo = new THREE.BufferGeometry();
+        particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+        const particles = new THREE.Points(
+          particleGeo,
+          new THREE.PointsMaterial({ color: 0x67e8f9, size: 0.055, transparent: true, opacity: 0.65 })
+        );
+        scene.add(particles);
+
+        const beamMaterial = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.14 });
+        for (let i = -4; i <= 4; i += 2) {
+          const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 9, 8), beamMaterial);
+          beam.position.set(i, 4.5, -4.5);
+          scene.add(beam);
+        }
+
+        const halo = new THREE.Mesh(
+          new THREE.TorusGeometry(3.4, 0.025, 8, 90),
+          new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.24 })
+        );
+        halo.position.set(0, 2.6, -3.8);
+        halo.rotation.x = Math.PI / 2.5;
+        scene.add(halo);
+
+        const lightBars = [];
+        for (let i = 0; i < 5; i++) {
+          const bar = new THREE.Mesh(
+            new THREE.BoxGeometry(14, 0.025, 0.05),
+            new THREE.MeshBasicMaterial({ color: i % 2 ? 0x45db7d : 0x22d3ee, transparent: true, opacity: 0.3 })
+          );
+          bar.position.set(0, 3.1 + i * 0.22, -3 + i * 1.1);
+          scene.add(bar);
+          lightBars.push(bar);
+        }
+
+        const car = new THREE.Group();
+        const paint = new THREE.MeshPhysicalMaterial({ color: 0x0f172a, metalness: 0.92, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.08 });
+        const glass = new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, metalness: 0.2, roughness: 0.08, transparent: true, opacity: 0.62 });
+        const rubber = new THREE.MeshStandardMaterial({ color: 0x080a0f, metalness: 0.3, roughness: 0.8 });
+        const rim = new THREE.MeshStandardMaterial({ color: 0x67e8f9, metalness: 0.9, roughness: 0.2, emissive: 0x0e7490, emissiveIntensity: 0.35 });
+
+        const body = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.5, 4.3), paint);
+        body.position.y = 0.56;
+        body.castShadow = true;
+        car.add(body);
+
+        const nose = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.24, 0.9), paint);
+        nose.position.set(0, 0.46, 2.35);
+        nose.castShadow = true;
+        car.add(nose);
+
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.42, 2.05), glass);
+        cabin.position.set(0, 0.94, -0.18);
+        cabin.castShadow = true;
+        car.add(cabin);
+
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 1.35), paint);
+        roof.position.set(0, 1.17, -0.25);
+        car.add(roof);
+
+        const splitter = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.07, 0.28), new THREE.MeshBasicMaterial({ color: 0x22d3ee }));
+        splitter.position.set(0, 0.29, 2.36);
+        car.add(splitter);
+
+        [-1.05, 1.05].forEach((x) => {
+          const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.1, 3.5), new THREE.MeshBasicMaterial({ color: 0x45db7d }));
+          skirt.position.set(x, 0.34, 0);
+          car.add(skirt);
+        });
+
+        const spoiler = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.09, 0.32), paint);
+        spoiler.position.set(0, 1.08, -2.12);
+        car.add(spoiler);
+        [-0.6, 0.6].forEach((x) => {
+          const support = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.08), paint);
+          support.position.set(x, 0.9, -2.12);
+          car.add(support);
+        });
+
+        const wheels = [];
+        [[-1.04, 1.42], [1.04, 1.42], [-1.04, -1.42], [1.04, -1.42]].forEach(([x, z]) => {
+          const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.43, 0.43, 0.3, 32), rubber);
+          wheel.rotation.z = Math.PI / 2;
+          wheel.position.set(x, 0.42, z);
+          wheel.castShadow = true;
+          car.add(wheel);
+          wheels.push(wheel);
+          const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.32, 24), rim);
+          disc.rotation.z = Math.PI / 2;
+          disc.position.set(x, 0.42, z);
+          car.add(disc);
+        });
+
+        [-0.66, 0.66].forEach((x) => {
+          const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.08), new THREE.MeshBasicMaterial({ color: 0xfff3c4 }));
+          lamp.position.set(x, 0.59, 2.32);
+          car.add(lamp);
+          const tail = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.09, 0.08), new THREE.MeshBasicMaterial({ color: 0xff4d4d }));
+          tail.position.set(x, 0.6, -2.18);
+          car.add(tail);
+        });
+
+        const underglow = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.8, 5),
+          new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.16 })
+        );
+        underglow.rotation.x = -Math.PI / 2;
+        underglow.position.y = 0.015;
+        car.add(underglow);
+
+        const shadow = new THREE.Mesh(
+          new THREE.CircleGeometry(2.2, 48),
+          new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.42 })
+        );
+        shadow.rotation.x = -Math.PI / 2;
+        shadow.scale.set(1, 1.8, 1);
+        shadow.position.y = 0.012;
+        car.add(shadow);
+
+        car.position.set(-5.6, 0, 0);
+        car.rotation.y = Math.PI / 2;
+        scene.add(car);
+
+        let targetRotation = Math.PI / 2;
+        let targetTilt = -0.025;
+
+        const setProgress = (value) => {
+          const p = Math.max(0, Math.min(1, value));
+          const start = -5.6;
+          const end = 5.6;
+          const x = start + (end - start) * p;
+          car.position.x = x;
+          camera.position.x = -0.8 + p * 1.6;
+          camera.lookAt(x * 0.18, 0.7, 0);
+          wheels.forEach((wheel) => { wheel.rotation.x = p * 18; });
+          const width = Math.max(0.001, x - start);
+          trail.scale.x = width;
+          trail.position.x = start + width / 2;
+          const lettersOnScreen = document.querySelectorAll(".hero-letter");
+          lettersOnScreen.forEach((node, index) => {
+            const revealed = index / lettersOnScreen.length <= p;
+            node.style.opacity = revealed ? "1" : "0";
+            node.style.transform = revealed ? "translateY(0)" : "translateY(-16px)";
+          });
+          const fill = document.querySelector(".progress-fill");
+          if (fill) fill.style.width = (p * 100).toFixed(2) + "%";
         };
 
-        measureLetters();
+        const trigger = ScrollTrigger.create({
+          trigger: ".hero-section",
+          start: "top top",
+          end: "bottom top",
+          scrub: 1,
+          pin: ".track",
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            progressRef.current.value = self.progress;
+            targetRotation = self.direction >= 0 ? Math.PI / 2 : -Math.PI / 2;
+            targetTilt = self.direction >= 0 ? -0.025 : 0.025;
+            setProgress(self.progress);
+          },
+        });
 
-        const ctx = gsap.context(() => {
-          gsap.from(trackRef.current, { opacity: 0, duration: 0.7, ease: "power2.out" });
-          gsap.from(headlineRef.current, { y: -24, opacity: 0, duration: 0.9, ease: "power3.out" });
-
-          gsap.to(carRef.current, {
-            x: () => window.innerWidth - (carRef.current?.getBoundingClientRect().width || 180),
-            ease: "none",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top top",
-              end: "bottom top",
-              scrub: true,
-              pin: trackRef.current,
-              invalidateOnRefresh: true,
-              onRefresh: measureLetters,
-              onUpdate: () => {
-                const carWidth = carRef.current?.getBoundingClientRect().width || 180;
-                const position = Number(gsap.getProperty(carRef.current, "x")) || 0;
-                const carCenter = position + carWidth / 2;
-                gsap.set(trailRef.current, { scaleX: Math.min(1, carCenter / window.innerWidth) });
-                headlineRef.current.querySelectorAll(".value-letter").forEach((node, index) => {
-                  node.style.opacity = carCenter >= letterXsRef.current[index] ? "1" : "0";
-                });
-              },
-            },
+        let raf = 0;
+        const animate = () => {
+          raf = requestAnimationFrame(animate);
+          particles.rotation.y += 0.00018;
+          halo.rotation.z += 0.0015;
+          lightBars.forEach((bar, index) => {
+            bar.material.opacity = 0.22 + Math.sin(Date.now() * 0.0018 + index) * 0.12;
           });
+          car.rotation.y += (targetRotation - car.rotation.y) * 0.08;
+          car.rotation.z += (targetTilt - car.rotation.z) * 0.08;
+          cyanLight.intensity = 2 + Math.sin(Date.now() * 0.0015) * 0.35;
+          renderer.render(scene, camera);
+        };
+        animate();
 
-          boxRefs.current.forEach((box, index) => {
-            if (!box) return;
-            gsap.fromTo(box, { opacity: 0, y: 30 }, {
+        const onResize = () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+          ScrollTrigger.refresh();
+        };
+        window.addEventListener("resize", onResize);
+
+        setProgress(0);
+
+        return () => {
+          cancelAnimationFrame(raf);
+          window.removeEventListener("resize", onResize);
+          trigger.kill();
+          renderer.dispose();
+          if (renderer.domElement.parentNode === mount) mount.removeChild(renderer.domElement);
+        };
+      }, []);
+
+      return <div className="scene" ref={mountRef} />;
+    }
+
+    function Hero() {
+      const eyebrowRef = useRef(null);
+      const headlineRef = useRef(null);
+      const subtitleRef = useRef(null);
+      const cardRefs = useRef([]);
+
+      useEffect(() => {
+        const ctx = gsap.context(() => {
+          gsap.fromTo(eyebrowRef.current, { opacity: 0 }, { opacity: 1, duration: 0.8, delay: 0.1 });
+          gsap.fromTo(headlineRef.current, { opacity: 0, y: -22 }, { opacity: 1, y: 0, duration: 1, ease: "power3.out" });
+          gsap.fromTo(subtitleRef.current, { opacity: 0 }, { opacity: 1, duration: 0.9, delay: 0.55 });
+          cardRefs.current.filter(Boolean).forEach((card, index) => {
+            gsap.fromTo(card, { opacity: 0, y: 22, scale: 0.96 }, {
               opacity: 1,
               y: 0,
-              ease: "power2.out",
-              scrollTrigger: {
-                trigger: sectionRef.current,
-                start: `top+=${360 + index * 220} top`,
-                end: `top+=${560 + index * 220} top`,
-                scrub: true,
-              },
+              scale: 1,
+              duration: 0.85,
+              delay: 0.45 + index * 0.16,
+              ease: "power3.out",
             });
           });
-        }, rootRef);
-
-        ScrollTrigger.refresh();
+        });
         return () => ctx.revert();
       }, []);
 
       return (
-        <div ref={rootRef}>
-          <section ref={sectionRef} className="section">
-            <div ref={trackRef} className="track">
-              <div className="road">
-                <div ref={trailRef} className="trail" />
-                <Car carRef={carRef} />
-                <div ref={headlineRef} className="value-add" style={{ top: "30%" }}>
-                  {headlineChars.map((char, index) => (
-                    <span className="value-letter" key={index}>{char === " " ? "\u00A0" : char}</span>
-                  ))}
-                </div>
+        <section className="hero-section">
+          <div className="track">
+            <Scene3D />
+            <div className="veil" />
+            <div className="overlay">
+              <div className="eyebrow" ref={eyebrowRef}>Itzfizz Digital - Web Development Internship</div>
+              <h1 className="headline" ref={headlineRef}>
+                {letters.map((char, index) => (
+                  <span className="hero-letter" key={index}>{char === " " ? "\u00A0" : char}</span>
+                ))}
+              </h1>
+              <p className="subtitle" ref={subtitleRef}>Scroll-driven 3D hero with GSAP and Three.js</p>
+              <div className="stats">
+                {stats.map((stat, index) => (
+                  <div
+                    key={index}
+                    className="stat-card"
+                    style={{ borderColor: stat.color + "55" }}
+                    ref={(node) => { cardRefs.current[index] = node; }}
+                  >
+                    <div className="stat-value" style={{ color: stat.color }}>{stat.value}</div>
+                    <div className="stat-label">{stat.label}</div>
+                  </div>
+                ))}
               </div>
-              {stats.map((stat, index) => (
-                <div
-                  key={index}
-                  id={`box${index + 1}`}
-                  className="text-box"
-                  style={stat.style}
-                  ref={(node) => { boxRefs.current[index] = node; }}
-                >
-                  <span className="num-box">{stat.value}</span>
-                  <span>{stat.label}</span>
-                </div>
-              ))}
-              <div className="hint">SCROLL TO DRIVE</div>
+              <div className="hint">Scroll to drive</div>
+              <div className="progress"><div className="progress-fill" /></div>
             </div>
-          </section>
-          <section className="min-h-screen flex items-center justify-center px-8 text-center">
+          </div>
+        </section>
+      );
+    }
+
+    function App() {
+      return (
+        <React.Fragment>
+          <Hero />
+          <section className="min-h-screen flex items-center justify-center px-8 bg-[#05070c] text-center">
             <div className="max-w-2xl">
-              <h2 className="text-3xl md:text-4xl font-semibold text-white">Motion tied to scroll, not time</h2>
-              <p className="mt-5 leading-relaxed text-slate-400">
-                A pinned hero, a car driven by scroll progress, a growing trail, letters revealed by the car position, and staggered impact metrics - built with React, Tailwind and GSAP ScrollTrigger.
+              <h2 className="text-3xl md:text-5xl font-semibold text-white">Motion tied to scroll, not time</h2>
+              <p className="mt-6 leading-relaxed text-slate-400">
+                A procedural 3D car, cinematic lighting, a neon trail and a letter-by-letter reveal are all driven by scroll progress with GSAP ScrollTrigger. Built with React, Tailwind, Three.js and GSAP.
               </p>
             </div>
           </section>
-        </div>
+        </React.Fragment>
       );
     }
 
